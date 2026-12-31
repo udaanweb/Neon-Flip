@@ -1,76 +1,148 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Neon Flip</title><style>
-:root{--c:#22f0ff;--p:#b14cff;--b:#3d6bff;--bg:#05061a}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070817">
+<title>Neon Flip 2.0</title>
+<style>
+:root{--cyan:#45f5ff;--purple:#b65cff;--blue:#526bff;--bg:#070817;--panel:#11142e;--muted:#9ca6d6;--gold:#ffd76a}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
-body{height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 0,#171a55,var(--bg) 60%);color:#e8ecff;font:16px "Exo 2",Roboto,system-ui,sans-serif;display:flex;justify-content:center}
-.s{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;max-width:440px;padding:20px;overflow:auto}.s.on{display:flex}
-h1{font-size:clamp(38px,12vw,56px);font-weight:200;letter-spacing:.18em;text-align:center;text-shadow:0 0 8px var(--c),0 0 28px var(--b)}
-button{font:600 16px inherit;font-family:inherit;color:#fff;background:#10133a;border:1px solid var(--b);border-radius:16px;padding:13px 16px;min-width:96px;box-shadow:0 0 12px #3d6bff44}
-button:active{transform:scale(.95)}button.m{width:100%;max-width:300px}button.go{background:linear-gradient(90deg,var(--b),var(--p));border:0}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.stats{display:flex;width:100%;justify-content:space-between;text-align:center}.stats b{display:block;font-size:24px;color:var(--c)}
-#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,56vh)}
-.t{aspect-ratio:1;min-width:0;padding:0;border-radius:18px;background:#0b0d28;border:2px solid #252a62;box-shadow:none;transition:background .22s,box-shadow .22s,border-color .22s,transform .12s}
-.t.l{background:radial-gradient(circle,#eaffff,var(--c) 35%,var(--b));border-color:#bffcff;box-shadow:0 0 20px var(--c),0 0 6px var(--p)}
-.t.h{outline:3px dashed var(--p);outline-offset:3px}
-.win .t{animation:w .7s both}@keyframes w{50%{transform:scale(1.12);background:var(--p);box-shadow:0 0 34px var(--p)}}
-#ov{position:fixed;inset:0;background:#05061aee;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:28px;text-align:center}#ov.on{display:flex}
-#msg{line-height:1.6;max-width:340px}
-</style></head><body>
-<div class="s on" id="splash"><h1>NEON<br>FLIP</h1></div>
-<div class="s" id="menu"><h1>NEON<br>FLIP</h1><p>Turn every light off.</p>
-<button class="m go" id="play"></button><button class="m" id="daily">Daily challenge</button><button class="m" id="rnd">New puzzle</button><button class="m" id="how">How to play</button><button class="m" id="snd"></button></div>
-<div class="s" id="game"><div class="stats"><div>Level<b id="lv"></b></div><div>Moves<b id="mv"></b></div><div>Best<b id="bs"></b></div></div><p id="goal"></p><div id="board"></div>
-<div class="row"><button id="re">Restart</button><button id="new">New puzzle</button><button id="hint">Hint</button><button id="pause">Pause</button></div></div>
-<div id="ov"><h1 id="ot"></h1><p id="msg"></p><div class="row" id="ob"></div></div>
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#25266a 0,#101333 35%,var(--bg) 72%);color:#f1f3ff;font:16px system-ui,Roboto,sans-serif;display:flex;justify-content:center;overflow-x:hidden}
+button{font:600 15px system-ui;color:#fff;background:#171b42;border:1px solid #4b5fca;border-radius:15px;padding:12px 15px;min-height:46px;box-shadow:0 5px 18px #0005;cursor:pointer}
+button:active{transform:scale(.96)}
+button.primary{border:0;background:linear-gradient(100deg,#4667ff,#a84cff);box-shadow:0 0 22px #765cff55}
+button:disabled{opacity:.45}
+.app{width:100%;max-width:480px;min-height:100dvh;padding:18px 18px 26px;display:flex;flex-direction:column;gap:14px}
+.screen{display:none;flex-direction:column;align-items:center;gap:15px;width:100%}
+.screen.active{display:flex}
+.brand{font-size:clamp(38px,11vw,54px);font-weight:900;letter-spacing:.13em;line-height:.98;text-align:center;background:linear-gradient(120deg,#fff,#57f5ff 45%,#c06bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #40dfff66)}
+.sub{color:var(--muted);text-align:center;line-height:1.5}
+.topline{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{background:#111633;border:1px solid #333e7d;border-radius:999px;padding:8px 11px;font-size:13px;color:#dce2ff;white-space:nowrap}
+.pill b{color:var(--gold)}
+.profile{width:100%;background:linear-gradient(130deg,#171d49,#17102f);border:1px solid #414a91;border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:23px;color:var(--cyan)}
+.progress-wrap{width:100%;background:#090d26;border:1px solid #30396e;border-radius:14px;padding:12px}
+.progress-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.bar{height:9px;background:#24294e;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:99px;transition:width .3s}
+.menu-buttons{width:100%;display:grid;gap:10px}.menu-buttons button{width:100%}
+.world-card{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:1px solid #343e7b;border-radius:15px;background:#111632}
+.world-card strong{display:block}.world-card small{color:var(--muted)}
+.world-icon{font-size:27px;margin-right:10px}
+.game-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat{text-align:center;flex:1;background:#111632;border:1px solid #30396e;border-radius:13px;padding:8px 4px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:20px;color:var(--cyan)}
+#goal{color:#c6cafa;font-size:13px;text-align:center}
+#board{width:min(100%,440px,54vh);display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:10px;background:#0c1029;border:1px solid #343e7b;border-radius:22px;box-shadow:0 12px 40px #0007}
+.tile{aspect-ratio:1;min-width:0;padding:0;border-radius:15px;background:linear-gradient(145deg,#111633,#090d24);border:1px solid #30396b;box-shadow:inset 0 0 12px #0005;transition:background .16s,box-shadow .16s,transform .12s;position:relative}
+.tile.on{background:radial-gradient(circle at 35% 30%,#fff 0,#9bffff 13%,#3ceeff 48%,#436bff 100%);border:1px solid #c8ffff;box-shadow:0 0 13px #39eaff,0 0 28px #5c55ff88,inset 0 0 8px #fff8}
+.tile.hint{outline:3px dashed var(--purple);outline-offset:2px}
+.tile:after{content:"";position:absolute;inset:18%;border-radius:50%;background:#fff;opacity:0;filter:blur(8px)}
+.tile.on:after{opacity:.28}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.controls button{padding:10px 3px;font-size:13px}
+.combo{min-height:23px;color:var(--gold);font-weight:800;letter-spacing:.06em;text-shadow:0 0 14px #ffcf5c88}
+.reward{font-size:34px;color:var(--gold);letter-spacing:4px}
+.overlay{position:fixed;inset:0;background:#050617ed;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}
+.overlay.show{display:flex}
+.dialog{width:100%;max-width:390px;background:linear-gradient(150deg,#191d4c,#11102b);border:1px solid #6872d4;border-radius:24px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;box-shadow:0 0 45px #5e5aff33}
+.dialog h2{font-size:28px}.dialog p{color:#c5cbea;line-height:1.55}.dialog .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.dialog .actions button{width:100%}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#202754;border:1px solid #6575db;border-radius:999px;padding:10px 16px;opacity:0;transition:.2s;pointer-events:none;z-index:9;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mini{font-size:12px;color:var(--muted);text-align:center}
+@keyframes pulse{50%{transform:scale(1.06);filter:brightness(1.4)}}.won .tile.on{animation:pulse .55s ease 2}
+</style>
+</head>
+<body>
+<main class="app">
+<section class="screen active" id="home">
+  <div class="brand">NEON<br>FLIP</div>
+  <p class="sub">Flip smart. Build your streak. Light up every world.</p>
+  <div class="topline"><span class="pill">⭐ <b id="homeStars">0</b></span><span class="pill">🪙 <b id="homeCoins">0</b></span><span class="pill">🔥 <b id="homeStreak">0</b> day streak</span></div>
+  <div class="profile">
+    <div class="metric"><small>PLAYER LEVEL</small><strong id="playerLevel">1</strong></div>
+    <div class="metric"><small>TOTAL XP</small><strong id="xpTotal">0</strong></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-head"><span>Next player level</span><span id="xpLabel">0 / 100 XP</span></div><div class="bar"><i id="xpBar"></i></div></div>
+  <div class="menu-buttons">
+    <button class="primary" id="continueBtn">▶ Continue — Level 1</button>
+    <button id="worldsBtn">🌌 Explore Worlds</button>
+    <button id="dailyBtn">🎁 Daily Challenge</button>
+    <button id="howBtn">❔ How to Play</button>
+    <button id="soundBtn">🔊 Sound: On</button>
+  </div>
+  <p class="mini">Your progress is saved on this device.</p>
+</section>
+
+<section class="screen" id="worlds">
+  <div class="topline"><button id="worldBack">← Back</button><span class="pill">🪙 <b id="worldCoins">0</b></span></div>
+  <h2>Choose your world</h2><p class="sub">Earn stars to unlock new dimensions.</p>
+  <div id="worldList" style="width:100%;display:grid;gap:10px"></div>
+</section>
+
+<section class="screen" id="game">
+  <div class="topline"><button id="menuBtn">← Menu</button><span class="pill" id="worldName">🌃 Neon City</span><span class="pill">🪙 <b id="gameCoins">0</b></span></div>
+  <div class="game-head">
+    <div class="stat"><small>LEVEL</small><b id="levelNum">1</b></div>
+    <div class="stat"><small>MOVES</small><b id="movesNum">0</b></div>
+    <div class="stat"><small>BEST</small><b id="bestNum">—</b></div>
+  </div>
+  <p id="goal">Turn every light off.</p>
+  <div class="combo" id="comboText"></div>
+  <div id="board"></div>
+  <div class="controls">
+    <button id="restartBtn">↻ Restart</button><button id="hintBtn">💡 Hint</button><button id="pauseBtn">Ⅱ Pause</button><button id="soundGameBtn">🔊 Sound</button>
+  </div>
+  <p class="mini">Tap a tile to flip it and its up, down, left and right neighbours.</p>
+</section>
+</main>
+<div class="overlay" id="overlay"><div class="dialog"><h2 id="dialogTitle">Ready?</h2><div id="dialogBody"></div><div class="actions" id="dialogActions"></div></div></div>
+<div class="toast" id="toast"></div>
 <script>
-const $=i=>document.getElementById(i),N=16;
-/* logic */
-const MASK=[...Array(N)].map((_,i)=>{let r=i>>2,c=i&3,m=1<<i;if(r)m|=1<<i-4;if(r<3)m|=1<<i+4;if(c)m|=1<<i-1;if(c<3)m|=1<<i+1;return m});
+(()=> {
+"use strict";
+const $=id=>document.getElementById(id),N=16;
+const MASK=Array.from({length:N},(_,i)=>{const r=i>>2,c=i&3;let m=1<<i;if(r)m|=1<<(i-4);if(r<3)m|=1<<(i+4);if(c)m|=1<<(i-1);if(c<3)m|=1<<(i+1);return m});
 const bits=x=>{let n=0;for(;x;x&=x-1)n++;return n};
-const SOL=new Map();for(let p=0;p<65536;p++){let s=0;for(let i=0;i<N;i++)if(p>>i&1)s^=MASK[i];if(!SOL.has(s)||bits(p)<bits(SOL.get(s)))SOL.set(s,p)}
-const BY=[];for(const[s,p]of SOL)(BY[bits(p)]||=[]).push(s);
+const SOL=new Map();for(let p=0;p<65536;p++){let s=0;for(let i=0;i<N;i++)if((p>>i)&1)s^=MASK[i];if(!SOL.has(s)||bits(p)<bits(SOL.get(s)))SOL.set(s,p)}
+const BY=[];for(const [s,p] of SOL){(BY[bits(p)]??=[]).push(s)}
 const MAXP=Math.min(7,BY.length-1);
-const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
-function make(par,r){const a=BY[Math.min(par,MAXP)];return a[r()*a.length|0]}
-function level(n){const par=Math.min(MAXP,2+Math.floor((n-1)/4));return{start:make(par,rng(n*7919)),par,limit:n%5?0:par+3}}
-/* save */
-let S={lvl:1,best:{},mute:false,daily:"",cur:null,seen:false,wins:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem("neonflip")))}catch(e){}
+const worlds=[
+ {name:"Neon City",icon:"🌃",min:0,desc:"The first spark"},
+ {name:"Cyber Space",icon:"🪐",min:12,desc:"A new digital dimension"},
+ {name:"Galaxy",icon:"🌌",min:30,desc:"Beyond the stars"},
+ {name:"Shadow Realm",icon:"🌑",min:60,desc:"The ultimate test"}
+];
+const fresh={level:1,coins:0,xp:0,totalStars:0,best:{},stars:{},wins:0,streak:0,lastDaily:"",lastVisit:"",mute:false};
+let S={...fresh};try{const old=JSON.parse(localStorage.getItem("neonflip"));if(old&&typeof old==="object"){S={...fresh,...old,best:old.best||{},stars:old.stars||{}};if(typeof old.level!=="number"&&typeof old.lvl==="number")S.level=old.lvl;for(let n=1;n<=100;n++){if(old.best?.["L"+n]&&!S.best[n])S.best[n]=old.best["L"+n]}}}catch(e){}
 const save=()=>{try{localStorage.setItem("neonflip",JSON.stringify(S))}catch(e){}};
-/* feedback */
-let ac;function tone(f,d=.09,t=0){if(S.mute)return;try{ac||=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
-const buzz=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}};
-/* ads: a native bridge can supply window.NeonAds {rewarded(cb),interstitial(),removeAds()}. Without it, hints are free. */
-const Ads={hint(cb){window.NeonAds?NeonAds.rewarded(cb):cb()},break(){if(window.NeonAds&&!S.noAds&&S.wins%4==0)NeonAds.interstitial()}};
-/* game */
-let G,busy=false;
-const tiles=[...Array(N)].map((_,i)=>{const b=document.createElement("button");b.className="t";b.onclick=()=>tap(i);$("board").append(b);return b});
-function show(id){document.querySelectorAll(".s").forEach(e=>e.classList.toggle("on",e.id==id));$("ov").classList.remove("on");if(id=="menu"){$("play").textContent="Play level "+S.lvl;$("snd").textContent="Sound: "+(S.mute?"off":"on")}}
-function modal(t,m,btns){$("ot").textContent=t;$("ot").style.fontSize="32px";$("msg").innerHTML=m;$("ob").replaceChildren(...btns.map(([l,f],i)=>{const b=document.createElement("button");b.textContent=l;if(!i)b.className="go";b.onclick=()=>{$("ov").classList.remove("on");f&&f()};return b}));$("ov").classList.add("on")}
-const today=()=>{const d=new Date;return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-function start(mode,n){let q;if(mode=="level")q={...level(n),key:"L"+n,label:n};
-else if(mode=="daily"){const d=today();q={start:make(5,rng(d)),par:5,limit:0,key:"D"+d,label:"Daily"}}
-else{const par=Math.min(MAXP,2+Math.random()*5|0);q={start:make(par,Math.random),par,limit:0,key:"R",label:"Free"}}
-G={...q,mode,n,state:q.start,moves:0};open()}
-function open(){busy=false;$("board").classList.remove("win");show("game");render()}
-function render(){tiles.forEach((t,i)=>{const on=G.state>>i&1;t.className="t"+(on?" l":"");t.setAttribute("aria-label",`Row ${(i>>2)+1}, column ${(i&3)+1}, ${on?"on":"off"}`)});
-$("lv").textContent=G.label;$("mv").textContent=G.limit?G.moves+"/"+G.limit:G.moves;$("bs").textContent=(G.mode!="free"&&S.best[G.key])||"–";
-$("goal").textContent=(G.limit?"Limited moves. ":"")+"Perfect solve: "+G.par+" moves";$("new").style.display=G.mode=="free"?"":"none";if(!busy){S.cur=G;save()}}
-function tap(i){if(busy)return;G.state^=MASK[i];G.moves++;tone(G.state>>i&1?620:420);buzz(15);render();
-if(!G.state)return win();if(G.limit&&G.moves>=G.limit){busy=true;modal("Out of moves","Try a different order of attack.",[["Retry",restart],["Menu",()=>show("menu")]])}}
-function restart(){G.state=G.start;G.moves=0;open()}
-function win(){busy=true;const k=G.key,m=G.moves;if(G.mode!="free"&&(!S.best[k]||m<S.best[k]))S.best[k]=m;if(G.mode=="level"&&G.n>=S.lvl)S.lvl=G.n+1;if(G.mode=="daily")S.daily=k;S.cur=null;S.wins++;save();
-$("board").classList.add("win");[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.1));buzz([30,50,80]);
-const stars="★".repeat(m<=G.par?3:m<=G.par+2?2:1);
-setTimeout(()=>modal("Level complete",`<span style="font-size:36px;color:var(--c)">${stars}</span><br>${m} moves, perfect is ${G.par}`,[[G.mode=="daily"?"Done":"Next level",()=>{Ads.break();G.mode=="daily"?show("menu"):G.mode=="level"?start("level",G.n+1):start("free")}],["Replay",restart],["Menu",()=>show("menu")]]),900)}
-function tutorial(){modal("How to play","Tap a tile to flip it and the tiles directly above, below, left and right.<br>Turn all 16 lights off.<br>Every 5th level limits your moves. Three stars means a perfect solve.",[["Got it",()=>{S.seen=true;save()}]])}
-function pause(){if(G&&!busy&&$("game").classList.contains("on"))modal("Paused","Your progress is saved.",[["Resume"],["How to play",tutorial],[S.mute?"Sound on":"Sound off",()=>{S.mute=!S.mute;save();pause()}],["Menu",()=>show("menu")]])}
-$("play").onclick=()=>{const c=S.cur;if(c&&c.mode=="level"&&c.n==S.lvl){G=c;open()}else start("level",S.lvl)};
-$("daily").onclick=()=>{const c=S.cur;if(c&&c.key=="D"+today()){G=c;open()}else{start("daily");if(S.daily=="D"+today())modal("Already solved","Play again to improve your best.",[["Play"]])}};
-$("rnd").onclick=$("new").onclick=()=>start("free");$("how").onclick=tutorial;$("re").onclick=restart;$("pause").onclick=pause;
-$("snd").onclick=()=>{S.mute=!S.mute;save();show("menu");tone(600)};
-$("hint").onclick=()=>{if(busy)return;Ads.hint(()=>{const p=SOL.get(G.state);tiles[31-Math.clz32(p&-p)].classList.add("h")})};
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
-window.back=()=>{if($("menu").classList.contains("on"))return false;if($("ov").classList.contains("on"))return true;$("game").classList.contains("on")&&!busy?pause():show("menu");return true};
-setTimeout(()=>{show("menu");if(!S.seen)tutorial()},1400);
-</script></body></html>
+const worldFor=n=>n<=12?0:n<=30?1:n<=60?2:3;
+const levelWorld=n=>worlds[worldFor(n)];
+const seeded=seed=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const make=(par,rng)=>{const a=BY[Math.min(par,MAXP)]||BY[1];return a[Math.floor(rng()*a.length)]};
+const levelData=n=>{const par=Math.min(MAXP,2+Math.floor((n-1)/4));return{start:make(par,seeded(n*7919+31)),par,limit:n%5===0?par+3:0}};
+let G=null,busy=false,ac=null,combo=0,comboTimer=null;
+const board=$("board"),tiles=Array.from({length:N},(_,i)=>{const b=document.createElement("button");b.className="tile";b.setAttribute("aria-label","Light tile "+(i+1));b.onclick=()=>tap(i);board.appendChild(b);return b});
+function sound(freq,d=.08,delay=0){if(S.mute)return;try{ac ||= new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type="triangle";o.frequency.value=freq;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function vibrate(v=15){try{navigator.vibrate?.(v)}catch(e){}}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
+function screen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));hideDialog();if(id==="home")refreshHome();if(id==="worlds")renderWorlds()}
+function dialog(title,body,actions){$("dialogTitle").textContent=title;$("dialogBody").innerHTML=body;$("dialogActions").replaceChildren(...actions.map((a,i)=>{const b=document.createElement("button");b.textContent=a.label;if(i===0)b.classList.add("primary");b.onclick=()=>{hideDialog();a.run?.()};return b}));$("overlay").classList.add("show")}
+function hideDialog(){$("overlay").classList.remove("show")}
+function refreshHome(){const xpLevel=Math.floor(S.xp/100)+1,into=S.xp%100;$("homeStars").textContent=S.totalStars;$("homeCoins").textContent=S.coins;$("homeStreak").textContent=S.streak;$("playerLevel").textContent=xpLevel;$("xpTotal").textContent=S.xp;$("xpLabel").textContent=into+" / 100 XP";$("xpBar").style.width=into+"%";$("continueBtn").textContent="▶ Continue — Level "+S.level;$("soundBtn").textContent="🔊 Sound: "+(S.mute?"Off":"On")}
+function renderWorlds(){const root=$("worldList");root.replaceChildren();$("worldCoins").textContent=S.coins;worlds.forEach((w,i)=>{const unlocked=S.totalStars>=w.min;const card=document.createElement("button");card.className="world-card";card.disabled=!unlocked;card.innerHTML=`<span style="display:flex;align-items:center;text-align:left"><span class="world-icon">${w.icon}</span><span><strong>${w.name}</strong><small>${w.desc}</small></span></span><span>${unlocked?"⭐ "+(i===0?"Start":"Unlocked"):"🔒 "+w.min+" stars"}</span>`;card.onclick=()=>{if(unlocked){const ranges=[[1,12],[13,30],[31,60],[61,100]];const [a,b]=ranges[i];startLevel(Math.max(a,Math.min(S.level,b)))}};root.appendChild(card)})}
+function startLevel(n){const q=levelData(n);G={mode:"level",n,label:n,...q,state:q.start,moves:0};openGame()}
+function startDaily(){const d=new Date(),key=[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");G={mode:"daily",n:0,label:"Daily",key:"D"+key,start:make(5,seeded(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())),par:5,limit:0};G.state=G.start;G.moves=0;openGame()}
+function openGame(){busy=false;combo=0;clearTimeout(comboTimer);board.classList.remove("won");screen("game");render()}
+function render(){if(!G)return;tiles.forEach((t,i)=>{t.classList.toggle("on",!!(G.state&(1<<i)));t.classList.remove("hint")});$("levelNum").textContent=G.mode==="daily"?"★":G.n;$("movesNum").textContent=G.moves+ (G.limit?"/"+G.limit:"");$("bestNum").textContent=G.mode==="level"?(S.best[G.n]||"—"):"—";$("worldName").textContent=G.mode==="daily"?"🎁 Daily":levelWorld(G.n).icon+" "+levelWorld(G.n).name;$("gameCoins").textContent=S.coins;$("goal").textContent=G.limit?"Limited moves: solve within "+G.limit+".":"Perfect solve: "+G.par+" moves or fewer.";$("comboText").textContent=combo>=2?"🔥 "+combo+" MOVE COMBO!":""}
+function tap(i){if(!G||busy)return;G.state^=MASK[i];G.moves++;combo++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=0;$("comboText").textContent=""},1800);sound((G.state&(1<<i))?650:420);vibrate(12);if(combo>=2){$("comboText").textContent="🔥 "+combo+" MOVE COMBO!";if(combo%3===0){S.coins+=2;save();toast("+2 combo coins")}}render();if(G.state===0){win();return}if(G.limit&&G.moves>=G.limit){busy=true;dialog("Out of moves","So close! Try again and plan your flips.",[{label:"Retry",run:restart},{label:"Home",run:()=>screen("home")}])}}
+function restart(){if(!G)return;G.state=G.start;G.moves=0;combo=0;openGame()}
+function win(){busy=true;const perfect=G.moves<=G.par;const stars=perfect?3:G.moves<=G.par+2?2:1;const rewardCoins=10+stars*5+(perfect?5:0);const rewardXP=20+stars*10+(perfect?10:0);const key=G.mode==="daily"?G.key:String(G.n);if(G.mode==="level"){S.stars[key]=Math.max(S.stars[key]||0,stars);S.totalStars=Object.values(S.stars).reduce((a,b)=>a+b,0);if(!S.best[G.n]||G.moves<S.best[G.n])S.best[G.n]=G.moves;if(G.n>=S.level)S.level=G.n+1}else{if(!S.best[key]||G.moves<S.best[key])S.best[key]=G.moves;const today=new Date().toDateString();if(S.lastDaily!==today){S.streak=S.lastVisit===new Date(Date.now()-86400000).toDateString()?S.streak+1:1;S.lastVisit=today}S.lastDaily=today}
+S.coins+=rewardCoins;S.xp+=rewardXP;S.wins++;save();$("board").classList.add("won");[523,659,784,1047].forEach((f,i)=>sound(f,.2,i*.09));vibrate([25,40,70]);const next=G.mode==="daily"?()=>screen("home"):()=>startLevel(G.n+1);dialog("Level complete!",`<div class="reward">${"★".repeat(stars)}<span style="color:#59618e">${"☆".repeat(3-stars)}</span></div><p>${G.moves} moves · Perfect: ${G.par}<br><b style="color:#ffd76a">+${rewardCoins} coins</b> &nbsp; <b style="color:#45f5ff">+${rewardXP} XP</b></p>`,[{label:G.mode==="daily"?"Done":"Next Level",run:next},{label:"Replay",run:restart},{label:"Home",run:()=>screen("home")}])}
+function hint(){if(!G||busy)return;const p=SOL.get(G.state);if(p===undefined||p===0){toast("No hint needed!");return}if(S.coins<5){toast("Need 5 coins for a hint");return}S.coins-=5;save();const bit=p&-p,index=31-Math.clz32(bit);tiles[index].classList.add("hint");$("gameCoins").textContent=S.coins;sound(880,.15);toast("Hint shown · 5 coins")}
+function pause(){if(!G||busy)return;dialog("Paused","Your current puzzle is saved on this device.",[{label:"Resume"},{label:"Restart",run:restart},{label:"Home",run:()=>screen("home")}])}
+function how(){dialog("How to play","Tap any tile. It flips itself and the tiles directly above, below, left and right. Turn all 16 lights off to win.<br><br>Earn 1–3 stars, coins and XP. Use 5 coins for a hint. Unlock new worlds by collecting stars.",[{label:"Let's play"}])}
+$("continueBtn").onclick=()=>startLevel(S.level);$("worldsBtn").onclick=()=>screen("worlds");$("worldBack").onclick=()=>screen("home");$("dailyBtn").onclick=()=>{const today=new Date().toDateString();if(S.lastDaily===today)dialog("Daily complete","You have already claimed today's daily reward. Come back tomorrow!",[{label:"Okay"},{label:"Play anyway",run:startDaily}]);else startDaily()};$("howBtn").onclick=how;$("soundBtn").onclick=()=>{S.mute=!S.mute;save();refreshHome();sound(600)};$("menuBtn").onclick=()=>screen("home");$("restartBtn").onclick=restart;$("hintBtn").onclick=hint;$("pauseBtn").onclick=pause;$("soundGameBtn").onclick=()=>{S.mute=!S.mute;save();$("soundGameBtn").textContent=S.mute?"🔇 Sound":"🔊 Sound";sound(600)};document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!busy&&$("game").classList.contains("active"))save()});window.back=()=>{if($("game").classList.contains("active")){pause();return true}if($("worlds").classList.contains("active")){screen("home");return true}return false};refreshHome();setTimeout(()=>{refreshHome()},80);
+})();
+</script>
+</body>
+</html>
